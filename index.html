@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -33,6 +32,7 @@ h1{
     margin-bottom:25px;
 }
 h3{margin-top:0}
+
 table{
     border-collapse:collapse;
     width:100%;
@@ -45,6 +45,17 @@ th,td{
 }
 th{
     background:#f0f3f7;
+}
+.row-label{
+    font-weight:600;
+    background:#f7f9fc;
+    width:100px;
+}
+.carry-row td{
+    background:#fff8dc;
+}
+.answer-row td{
+    background:#eef6ff;
 }
 input[type=text]{
     width:100%;
@@ -158,8 +169,10 @@ function cardWrap(content){return `<div class="card">${content}</div>`;}
 
 function binaryToDenaryHTML(index,bin){
     let html=`<h3>Q${index+1}: Binary to Denary</h3>
-    <table><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr>
-    <tr>${bin.map(b=>`<td>${b}</td>`).join("")}</tr></table>
+    <table>
+    <tr><th></th>${headers.map(h=>`<th>${h}</th>`).join("")}</tr>
+    <tr><td class="row-label">Value</td>${bin.map(b=>`<td>${b}</td>`).join("")}</tr>
+    </table>
     <input type="text" id="q${index}" placeholder="Enter denary value">`;
     return cardWrap(html);
 }
@@ -167,19 +180,40 @@ function binaryToDenaryHTML(index,bin){
 function denaryToBinaryHTML(index,num){
     let html=`<h3>Q${index+1}: Denary to Binary</h3>
     <p><strong>${num}</strong></p>
-    <table><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr>
-    <tr>${headers.map((h,i)=>`<td><input type="text" maxlength="1" id="q${index}_${i}"></td>`).join("")}</tr></table>`;
+    <table>
+    <tr><th></th>${headers.map(h=>`<th>${h}</th>`).join("")}</tr>
+    <tr><td class="row-label">Binary</td>${headers.map((h,i)=>`<td><input type="text" maxlength="1" id="q${index}_${i}"></td>`).join("")}</tr>
+    </table>`;
     return cardWrap(html);
 }
 
 function binaryAdditionHTML(index,a,b){
     let A=toBinaryArray(a),B=toBinaryArray(b);
+
     let html=`<h3>Q${index+1}: Binary Addition</h3>
     <table>
-    <tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr>
-    <tr>${A.map(b=>`<td>${b}</td>`).join("")}</tr>
-    <tr>${B.map(b=>`<td>${b}</td>`).join("")}</tr>
-    <tr>${headers.map((h,i)=>`<td><input type="text" maxlength="1" id="q${index}_${i}"></td>`).join("")}</tr>
+    <tr><th></th>${headers.map(h=>`<th>${h}</th>`).join("")}</tr>
+
+    <tr class="carry-row">
+    <td class="row-label">Carry</td>
+    ${headers.map((h,i)=>`<td><input type="text" maxlength="1" id="carry${index}_${i}"></td>`).join("")}
+    </tr>
+
+    <tr>
+    <td class="row-label">Number 1</td>
+    ${A.map(b=>`<td>${b}</td>`).join("")}
+    </tr>
+
+    <tr>
+    <td class="row-label">Number 2</td>
+    ${B.map(b=>`<td>${b}</td>`).join("")}
+    </tr>
+
+    <tr class="answer-row">
+    <td class="row-label">Answer</td>
+    ${headers.map((h,i)=>`<td><input type="text" maxlength="1" id="q${index}_${i}"></td>`).join("")}
+    </tr>
+
     </table>`;
     return cardWrap(html);
 }
@@ -187,6 +221,7 @@ function binaryAdditionHTML(index,a,b){
 function submitQuiz(){
     wrongTopics=[];
     finalScore=0;
+
     let reportHTML=`<h2 style="text-align:center;">Binary Assessment Report</h2>
     <table class="reportTable">
     <tr><th>Question</th><th>Your Answer</th><th>Correct Answer</th><th>Hint</th></tr>`;
@@ -198,11 +233,13 @@ function submitQuiz(){
             correct=q.value.toString();
             student=document.getElementById("q"+i).value;
             topic="b2d";
-        } else if(q.type==="d2b"){
+        } 
+        else if(q.type==="d2b"){
             correct=toBinaryArray(q.value).join("");
             student=headers.map((h,index)=>document.getElementById(`q${i}_${index}`).value||0).join("");
             topic="d2b";
-        } else {
+        } 
+        else{
             correct=(q.a+q.b).toString(2).padStart(8,"0");
             student=headers.map((h,index)=>document.getElementById(`q${i}_${index}`).value||0).join("");
             topic="add";
@@ -223,14 +260,13 @@ function submitQuiz(){
     <div class="scoreBox">Final Score: ${finalScore}/10</div>`;
 
     document.getElementById("reportCanvas").innerHTML=reportHTML;
-
     downloadReport();
 }
 
 function getHint(type){
     if(type==="b2d") return "Add values where there is a 1.";
     if(type==="d2b") return "Subtract largest possible column values first.";
-    return "Work right to left. 1 + 1 = 10 (carry 1).";
+    return "Add from right to left. 1 + 1 = 10 (write 0, carry 1).";
 }
 
 function downloadReport(){
@@ -257,10 +293,12 @@ function generatePractice(){
     if(topic==="b2d"){
         let num=randomBinary();
         area.innerHTML=binaryToDenaryHTML("p",toBinaryArray(num));
-    } else if(topic==="d2b"){
+    } 
+    else if(topic==="d2b"){
         let num=randomBinary();
         area.innerHTML=denaryToBinaryHTML("p",num);
-    } else {
+    } 
+    else {
         let a=randomBinary(),b=randomBinary();
         area.innerHTML=binaryAdditionHTML("p",a,b);
     }
